@@ -70,14 +70,15 @@ JSON SCHEMA:
 def preprocess_image(image_bytes: bytes) -> bytes:
     img = Image.open(BytesIO(image_bytes)).convert("RGB")
 
-    max_width = 1600
+    max_width = 1200  # smaller = faster upload
     if img.width > max_width:
         ratio = max_width / img.width
         img = img.resize((max_width, int(img.height * ratio)))
 
     buf = BytesIO()
-    img.save(buf, format="PNG")
+    img.save(buf, format="JPEG", quality=85, optimize=True)
     return buf.getvalue()
+
 
 # -------------------------------------------------
 # Robust JSON extraction (production-safe)
@@ -140,3 +141,6 @@ def run_llm(image_bytes: bytes, retries: int = 3) -> dict:
             raise RuntimeError(response.text)
 
         time.sleep(0.5)
+
+    # 🔒 Static-analysis guarantee (should never happen)
+    raise RuntimeError("LLM request failed unexpectedly")
